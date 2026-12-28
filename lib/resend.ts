@@ -13,7 +13,9 @@ function getResendClient() {
   return resendClient
 }
 
-export const resendFromEmail =
-  process.env.RESEND_FROM_EMAIL ?? "notifications@betacode.tech"
+const fromEmail = process.env.RESEND_FROM_EMAIL ?? "notifications@betacode.tech"
+
+/** Shows "Betacode" as the sender, unless the variable already sets a name. */
+export const resendFrom = fromEmail.includes("<") ? fromEmail : `Betacode <${fromEmail}>`
 
 export { getResendClient as resend }
