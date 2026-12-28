@@ -6,7 +6,7 @@ import { escapeHtml } from "@/lib/email/contact-notification"
 const COPY = {
   pt: {
     subject: "Recebemos o seu pedido | Betacode",
-    greeting: (name: string) => `Olá ${name},`,
+    greeting: "Olá,",
     body: {
       general: "Obrigado pela sua mensagem. Recebemos o seu pedido e vamos responder por email.",
       "betacode-ventures": "Obrigado pela sua candidatura à Betacode Ventures. Vamos analisar a ideia e entrar em contacto por email.",
@@ -17,7 +17,7 @@ const COPY = {
   },
   en: {
     subject: "We received your request | Betacode",
-    greeting: (name: string) => `Hi ${name},`,
+    greeting: "Hello,",
     body: {
       general: "Thanks for your message. We received your request and will reply by email.",
       "betacode-ventures": "Thanks for applying to Betacode Ventures. We’ll review the idea and get in touch by email.",
@@ -28,11 +28,14 @@ const COPY = {
   },
 } as const
 
+/**
+ * The address is not verified, so anyone can make us write to a third party.
+ * Never put text typed by the visitor in this email: bots used the name to send spam links.
+ */
 export async function sendContactConfirmationEmail(contact: ContactRecord) {
   const c = COPY[contact.locale]
-  const firstName = contact.name.trim().split(/\s+/)[0] || contact.name
   const html = `
-    <p>${escapeHtml(c.greeting(firstName))}</p>
+    <p>${escapeHtml(c.greeting)}</p>
     <p>${escapeHtml(c.body[contact.source])}</p>
     <p>${escapeHtml(c.sign)}</p>
     <p style="color:#4A4B7A;font-size:12px">${escapeHtml(c.footer)}</p>

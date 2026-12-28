@@ -9,6 +9,7 @@ import { useContactSubmit } from '@/lib/use-contact-submit'
 import { EMAIL_PATTERN, MESSAGE_MIN, WEBSITE_PATTERN } from '@/lib/contact-validation'
 import { SITE_ROUTES } from '@/lib/site-routes'
 import { HoneypotField, SubmitErrorMessage, useFormsCopy } from '@/app/components/shared/form-status'
+import { TurnstileField } from '@/app/components/shared/turnstile-field'
 import type { VenturesCopy } from './types'
 import { fill } from '@/lib/fill'
 
@@ -22,7 +23,7 @@ export function VenturesApplyForm() {
   const t = useCopy<VenturesCopy>('ventures')
   const forms = useFormsCopy()
   const locale = useLocale() as Locale
-  const { submit, error, sending } = useContactSubmit()
+  const { submit, captcha, error, sending } = useContactSubmit()
   const [form, setForm] = useState<Form>(EMPTY)
   const [err, setErr] = useState<Errors>({})
   const [hp, setHp] = useState('')
@@ -134,6 +135,7 @@ export function VenturesApplyForm() {
         <textarea id="v-desc" rows={5} value={form.desc} onChange={upd('desc')} placeholder={t.phDesc} aria-invalid={err.desc || undefined} aria-describedby={err.desc ? 'v-desc-err' : undefined} />
         {err.desc && <span id="v-desc-err" className="err" role="alert">{t.eDesc}</span>}
       </div>
+      <TurnstileField captcha={captcha} />
       {error && (
         <div style={{ gridColumn: '1 / -1' }}>
           <SubmitErrorMessage error={error} />
