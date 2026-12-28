@@ -2,5 +2,7 @@
   "sending": "Sending…",
   "errorGeneric": "We couldn’t send your request. Please try again in a moment or write to us at info@betacode.tech.",
   "errorRateLimit": "We received several requests in a row. Please wait a few minutes and try again.",
-  "honeypotLabel": "Leave this field empty"
+  "honeypotLabel": "Leave this field empty",
+  "errorLink": "Name and company can’t contain links. You can include them in your message.",
+  "errorCaptcha": "We couldn’t confirm that you’re not a robot. If a check appears, complete it and try again, or write to us at info@betacode.tech."
 }

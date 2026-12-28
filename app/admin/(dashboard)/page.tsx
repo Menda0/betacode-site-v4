@@ -28,6 +28,7 @@ export default async function AdminDashboardPage() {
     outcomes: contact.outcomes as OutcomeId[],
     answerSummary: contact.answerSummary as AnswerSummaryItem[],
     priceSummary: contact.priceSummary,
+    suspicious: contact.suspicious ?? false,
     createdAt: contact.createdAt.toISOString(),
   }))
 

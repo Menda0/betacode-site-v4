@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { containsLink } from "@/lib/spam"
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const WEBSITE_PATTERN = /^https?:\/\/[^\s.]+\.[^\s]+$/i
@@ -22,7 +23,8 @@ const outcomeSchema = z.enum([
   "training",
   "betacode-ventures",
 ])
-const nameSchema = z.string().trim().min(1).max(200)
+const noLink = (value: string | undefined) => !containsLink(value)
+const nameSchema = z.string().trim().min(1).max(200).refine(noLink, { message: "Links not allowed" })
 const emailSchema = z.string().trim().max(320).regex(EMAIL_PATTERN)
 const websiteSchema = z
   .string()
@@ -32,10 +34,12 @@ const websiteSchema = z
   .refine((value) => !value || WEBSITE_PATTERN.test(value), { message: "Invalid website" })
 /** Honeypot: real users never see or fill this field. */
 const honeypotSchema = z.string().optional()
+const captchaTokenSchema = z.string().max(2048).optional()
 
 export const priceCalculatorContactSchema = z.object({
   source: z.literal("price-calculator"),
   hp: honeypotSchema,
+  captchaToken: captchaTokenSchema,
   contact: z.object({
     name: nameSchema,
     email: emailSchema,
@@ -62,12 +66,13 @@ export const priceCalculatorContactSchema = z.object({
 export const generalContactSchema = z.object({
   source: z.literal("general"),
   hp: honeypotSchema,
+  captchaToken: captchaTokenSchema,
   topic: z.enum(["project", "legacy", "team", "ventures", "other"]),
   contact: z.object({
     name: nameSchema,
     email: emailSchema,
     phone: z.string().trim().max(50).optional(),
-    company: z.string().trim().max(200).optional(),
+    company: z.string().trim().max(200).optional().refine(noLink, { message: "Links not allowed" }),
     message: z.string().trim().min(MESSAGE_MIN).max(MESSAGE_MAX),
   }),
   locale: localeSchema,
@@ -76,6 +81,7 @@ export const generalContactSchema = z.object({
 export const venturesContactSchema = z.object({
   source: z.literal("betacode-ventures"),
   hp: honeypotSchema,
+  captchaToken: captchaTokenSchema,
   stage: z.string().trim().max(200).optional(),
   contact: z.object({
     name: nameSchema,

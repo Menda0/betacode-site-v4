@@ -9,6 +9,7 @@ import type { PricingCopy, ServiceView } from '@/lib/pricing/services'
 import { SITE_ROUTES, articleHref } from '@/lib/site-routes'
 import { useContactSubmit } from '@/lib/use-contact-submit'
 import { HoneypotField, SubmitErrorMessage, useFormsCopy } from '@/app/components/shared/form-status'
+import { TurnstileField } from '@/app/components/shared/turnstile-field'
 
 export type ProposalForm = { name: string; email: string; site: string; desc: string; when: number | null }
 export type ProposalErrors = { name?: boolean; email?: boolean; site?: boolean }
@@ -55,7 +56,7 @@ export function ProposalStep({ copy, locale, sel, summary, request, form, onForm
   const t = copy.form
   const s = copy.success
   const forms = useFormsCopy()
-  const { submit, error, sending } = useContactSubmit()
+  const { submit, captcha, error, sending } = useContactSubmit()
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const siteRef = useRef<HTMLInputElement>(null)
@@ -161,6 +162,7 @@ export function ProposalStep({ copy, locale, sel, summary, request, form, onForm
               <label htmlFor="f-desc">{t.fDesc} <span style={optionalStyle}>({t.optional})</span></label>
               <textarea id="f-desc" rows={4} maxLength={MESSAGE_MAX} value={form.desc} onChange={upd('desc')} placeholder={t.phDesc}></textarea>
             </div>
+            <TurnstileField captcha={captcha} />
             {error && (
               <div style={{ gridColumn: "1 / -1" }}>
                 <SubmitErrorMessage error={error} />

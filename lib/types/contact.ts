@@ -32,5 +32,7 @@ export type ContactRecord = {
   answerSummary: AnswerSummaryItem[]
   priceSummary: string
   locale: "en" | "pt"
+  /** Looks like spam: stored for review in the admin, but no emails are sent. */
+  suspicious?: boolean
   createdAt: Date
 }

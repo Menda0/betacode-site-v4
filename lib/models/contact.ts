@@ -32,6 +32,7 @@ const contactSchema = new mongoose.Schema({
   answerSummary: { type: [answerSummarySchema], default: [] },
   priceSummary: { type: String, default: "" },
   locale: { type: String, enum: ["en", "pt"], required: true },
+  suspicious: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
 })
 

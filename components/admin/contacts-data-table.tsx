@@ -78,6 +78,7 @@ export type ContactRow = {
   outcomes: OutcomeId[]
   answerSummary: AnswerSummaryItem[]
   priceSummary: string
+  suspicious: boolean
   createdAt: string
 }
 
@@ -213,6 +214,12 @@ function createColumns(onView: (contact: ContactRow) => void): ColumnDef<Contact
     {
       accessorKey: "name",
       header: "Name",
+      cell: ({ row }) => (
+        <span className="flex items-center gap-2">
+          {row.original.name}
+          {row.original.suspicious && <Badge variant="destructive">Suspicious</Badge>}
+        </span>
+      ),
       enableHiding: false,
     },
     {

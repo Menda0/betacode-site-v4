@@ -5,6 +5,8 @@ import { getUserModel } from "@/lib/models/user"
 import { sendContactNotificationEmail } from "@/lib/email/contact-notification"
 import { sendContactConfirmationEmail } from "@/lib/email/contact-confirmation"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { isMostlyLinks } from "@/lib/spam"
+import { verifyTurnstile } from "@/lib/turnstile"
 import type { ContactRecord } from "@/lib/types/contact"
 
 const TEN_MINUTES = 10 * 60 * 1000
@@ -78,6 +80,10 @@ export async function POST(request: Request) {
     }
 
     const ip = getClientIp(request)
+    if (!(await verifyTurnstile(parsed.data.captchaToken, ip))) {
+      return NextResponse.json({ error: "captcha" }, { status: 403 })
+    }
+
     const email = parsed.data.contact.email.trim().toLowerCase()
     const { limited } = await checkRateLimit([
       { key: `contact:ip:${ip}`, limit: 5, windowMs: TEN_MINUTES },
@@ -88,9 +94,15 @@ export async function POST(request: Request) {
     }
 
     const contactData = buildContactRecord(parsed.data)
+    contactData.suspicious = isMostlyLinks(contactData.message)
     const Contact = await getContactModel()
     const contactDoc = await Contact.create({ ...contactData, createdAt: new Date() })
     const record: ContactRecord = { ...contactData, createdAt: contactDoc.createdAt }
+
+    // Kept for review in the admin, without emailing the team or an address that may be a victim's.
+    if (contactData.suspicious) {
+      return NextResponse.json({ success: true }, { status: 201 })
+    }
 
     const User = await getUserModel()
     const adminUsers = await User.find({}, { email: 1 }).lean()

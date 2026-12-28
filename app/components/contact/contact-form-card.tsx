@@ -11,6 +11,7 @@ import { isValidEmail, MESSAGE_MAX, MESSAGE_MIN, type ContactSubmission } from '
 import { SITE_ROUTES } from '@/lib/site-routes'
 import type { ContactTopic } from '@/lib/types/contact'
 import { HoneypotField, SubmitErrorMessage, useFormsCopy } from '@/app/components/shared/form-status'
+import { TurnstileField } from '@/app/components/shared/turnstile-field'
 import type ptContact from '@/messages/pt/contact.json'
 
 type ContactCopy = typeof ptContact
@@ -38,7 +39,7 @@ export function ContactFormCard() {
   const t = useCopy<ContactCopy>('contact')
   const forms = useFormsCopy()
   const locale = useLocale() as Locale
-  const { submit, error, sending } = useContactSubmit()
+  const { submit, captcha, error, sending } = useContactSubmit()
 
   const urlTopic = useSyncExternalStore(noopSubscribe, readTopicParam, () => null)
   const reduced = useSyncExternalStore(
@@ -178,6 +179,7 @@ export function ContactFormCard() {
           </div>
 
           <HoneypotField value={hp} onChange={setHp} />
+          <TurnstileField captcha={captcha} />
           <SubmitErrorMessage error={error} />
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', paddingTop: 4 }}>
